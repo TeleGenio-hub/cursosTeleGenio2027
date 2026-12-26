@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeleGenio 2027 — Test de Perfil Aprendifeliz</title>
+  <style>
+    :root {
+      --bg: #0f0a1f;
+      --surface: #1b1236;
+      --surface-2: #26194d;
+      --accent: #9b5cff;
+      --accent-2: #f2c94c;
+      --text: #f7f4ff;
+      --muted: #c4b8e6;
+      --border: rgba(255, 255, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #281654 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(27, 18, 54, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(242, 201, 76, 0.16);
+      color: var(--accent-2);
+      border: 1px solid rgba(242, 201, 76, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 24px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    .question-title {
+      font-size: 20px;
+      margin: 0 0 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-2);
+      background: #322163;
+    }
+
+    .primary-btn, .secondary-btn, .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), #6b38d6);
+      color: #fff;
+    }
+
+    .wa-btn {
+      background: #1ea952;
+      color: #fff;
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid rgba(242, 201, 76, 0.45);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 14px;
+      font-size: 13px;
+      color: var(--accent-2);
+    }
+
+    .meta span {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .alt-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <span class="badge">TeleGenio 2027 · Sistema Educreativo</span>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <script>
+    // Cambia este número por tu WhatsApp con código de país (ej. 5215512345678)
+    const WHATSAPP_NUMBER = "5210000000000";
+
+    const COURSES = {
+      pi: {
+        name: "Potencializa tu Inteligencia (Pi)",
+        duration: "7 meses (28 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,600.00 MXN",
+        summary: "Viaje cognitivo integral desde 'Conócete a ti mismo' hasta 'Llegar a ser quien eres'.",
+        tags: ["mente", "largo", "medio", "online"]
+      },
+      fi: {
+        name: "Felicidad Ilimitada (Fi)",
+        duration: "4 meses (16 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,900.00 MXN",
+        summary: "Explora 5 sentidos exteriores y 5 interiores para definir sueños, objetivos y metas.",
+        tags: ["bienestar", "medio", "medio", "online"]
+      },
+      i: {
+        name: "Imaginación (i)",
+        duration: "13 meses (52 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$2,200.00 MXN",
+        summary: "Entrena la imaginación hasta en 52 formas usando el número imaginario de Gauss.",
+        tags: ["arte", "largo", "alto", "online"]
+      },
+      e: {
+        name: "Economía (e)",
+        duration: "4 meses (16 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,900.00 MXN",
+        summary: "Economía, ecología y economología a través del Ser, Hacer, Tener y Compartir.",
+        tags: ["futuro", "medio", "medio", "online"]
+      },
+      dxdt: {
+        name: "DX/DT (Deep Thinking)",
+        duration: "20 meses (79 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,600.00 MXN",
+        summary: "Lecturas 2D, 3D y 4D sobre 79 temáticas para profundizar de formas inesperadas.",
+        tags: ["arte", "largo", "medio", "online"]
+      },
+      taxonomia: {
+        name: "(T)axonomía Mental",
+        duration: "4 meses (16 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$2,200.00 MXN",
+        summary: "16 tipos de mentalidades para transformar tu vida activamente.",
+        tags: ["mente", "medio", "alto", "online"]
+      },
+      web3: {
+        name: "Web 3.0 (Navegando en el Futuro)",
+        duration: "4 meses (16 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$2,500.00 MXN",
+        summary: "Blockchain, wallets, DeFi, metaversos, NFTs y seguridad cripto.",
+        tags: ["futuro", "medio", "alto", "online"]
+      },
+      ia: {
+        name: "IA = Inteligencia Amorosa",
+        duration: "3 meses (12 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$2,500.00 MXN",
+        summary: "Inteligencia Artificial aplicada con ética, creatividad, salud y bien común.",
+        tags: ["futuro", "corto", "alto", "online"]
+      },
+      sigma: {
+        name: "Σ = SIGMemoriA",
+        duration: "2 meses (8 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,800.00 MXN",
+        summary: "Curso especializado y avanzado de técnicas de memorización.",
+        tags: ["mente", "corto", "medio", "online"]
+      },
+      pinocho: {
+        name: "Pi(n)ocho",
+        duration: "2 meses (8 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,800.00 MXN",
+        summary: "Introducción a 8 tipos de lógica (requiere haber cursado Pi).",
+        tags: ["mente", "corto", "medio", "online"],
+        requiresPi: true
+      },
+      amatematicas: {
+        name: "Amatemáticas",
+        duration: "4 meses (16 sesiones)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,800.00 MXN",
+        summary: "Introducción a la ciencia del conocimiento amoroso.",
+        tags: ["bienestar", "medio", "medio", "online"]
+      },
+      guitarra: {
+        name: "Clases de Guitarra TeleGeniales",
+        duration: "Indefinido (sábados)",
+        enrollment: "$1,800.00 MXN",
+        monthly: "$1,600.00 – $2,000.00 MXN",
+        summary: "Expresión artística y desarrollo kinestésico cerebral en sesiones presenciales.",
+        tags: ["arte", "presencial", "medio", "presencial"]
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        text: "1. ¿Qué área te gustaría potenciar primero?",
+        options: [
+          { label: "Mente, lógica, memoria y autoconocimiento", scores: { pi: 3, sigma: 3, taxonomia: 2, pinocho: 3 } },
+          { label: "Tecnología, IA, Web 3.0 o economía consciente", scores: { ia: 3, web3: 3, e: 3 } },
+          { label: "Bienestar, emociones, sentidos y propósito", scores: { fi: 3, amatematicas: 3, taxonomia: 1 } },
+          { label: "Creatividad, arte, música o pensamiento profundo", scores: { guitarra: 3, i: 3, dxdt: 3 } }
+        ]
+      },
+      {
+        text: "2. ¿Qué duración se adapta mejor a tu ritmo?",
+        options: [
+          { label: "Corto e intensivo (2 a 3 meses)", scores: { sigma: 3, pinocho: 3, ia: 3 } },
+          { label: "Intermedio (4 meses)", scores: { fi: 3, e: 3, taxonomia: 3, web3: 3, amatematicas: 3 } },
+          { label: "Recorrido largo (7 a 20 meses)", scores: { pi: 3, i: 3, dxdt: 3 } },
+          { label: "Continuo / presencial los sábados", scores: { guitarra: 4 } }
+        ]
+      },
+      {
+        text: "3. ¿Cuál es tu preferencia de formato?",
+        options: [
+          { label: "Sesiones presenciales los sábados (guitarra)", scores: { guitarra: 5 } },
+          { label: "En línea, con enfoque teórico-práctico o técnico", scores: { web3: 2, ia: 2, pi: 2, sigma: 2 } }
+        ]
+      },
+      {
+        text: "4. ¿Ya cursaste 'Potencializa tu Inteligencia (Pi)'?",
+        options: [
+          { label: "Sí, ya lo cursé", meta: { hasPi: true } },
+          { label: "No, sería mi primer curso en TeleGenio", meta: { hasPi: false, pi: 2 } }
+        ]
+      },
+      {
+        text: "5. ¿Qué rango de mensualidad prefieres considerar?",
+        options: [
+          { label: "Hasta $1,800 MXN/mes", scores: { pi: 2, sigma: 2, pinocho: 2, amatematicas: 2, dxdt: 2 } },
+          { label: "$1,900 – $2,200 MXN/mes", scores: { fi: 2, e: 2, taxonomia: 2, i: 2, guitarra: 2 } },
+          { label: "Hasta $2,500 MXN/mes (priorizo vanguardia)", scores: { web3: 3, ia: 3 } }
+        ]
+      }
+    ];
+
+    let step = -1;
+    let scores = {};
+    let hasPi = false;
+
+    Object.keys(COURSES).forEach(k => (scores[k] = 0));
+
+    function render() {
+      const view = document.getElementById("view");
+      const wrap = document.getElementById("progressWrap");
+      const bar = document.getElementById("progressBar");
+
+      if (step === -1) {
+        wrap.style.display = "none";
+        view.innerHTML = `
+          <h1>Encuentra tu curso ideal en TeleGenio</h1>
+          <p class="subtitle">
+            Responde 5 preguntas rápidas para recibir una recomendación personalizada entre los 12 cursos
+            del catálogo 2027. Pagos disponibles en pesos y criptomonedas (BTC, XRP, SOL y más).
+          </p>
+          <button class="primary-btn" onclick="startQuiz()">Comenzar cuestionario</button>
+        `;
+        return;
+      }
+
+      if (step < QUESTIONS.length) {
+        wrap.style.display = "block";
+        bar.style.width = `${((step + 1) / QUESTIONS.length) * 100}%`;
+        const q = QUESTIONS[step];
+        view.innerHTML = `
+          <h2 class="question-title">${q.text}</h2>
+          <div class="options">
+            ${q.options.map((opt, idx) => `
+              <button class="option-btn" onclick="selectOption(${idx})">${opt.label}</button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      wrap.style.display = "block";
+      bar.style.width = "100%";
+
+      const ranked = Object.entries(scores)
+        .filter(([id]) => !(COURSES[id].requiresPi && !hasPi))
+        .sort((a, b) => b[1] - a[1]);
+
+      const [topId] = ranked[0];
+      const [altId] = ranked[1];
+      const top = COURSES[topId];
+      const alt = COURSES[altId];
+
+      const waText = encodeURIComponent(
+        `Hola Antonio, hice el test de TeleGenio 2027 y me salió recomendado "${top.name}" (alternativa: "${alt.name}"). Me gustaría recibir informes.`
+      );
+
+      view.innerHTML = `
+        <h1>Tu resultado Aprendifeliz</h1>
+        <div class="card">
+          <span class="badge">Recomendación #1</span>
+          <h2 style="margin:10px 0 6px;">${top.name}</h2>
+          <p class="subtitle" style="margin-bottom:10px;">${top.summary}</p>
+          <div class="meta">
+            <span>Duración: ${top.duration}</span>
+            <span>Inscripción: ${top.enrollment}</span>
+            <span>Mensualidad: ${top.monthly}</span>
+          </div>
+        </div>
+
+        <div class="alt-card">
+          <strong>Segunda opción sugerida:</strong> ${alt.name}
+          <div class="note" style="margin-top:4px;">${alt.duration} · Mensualidad: ${alt.monthly}</div>
+        </div>
+
+        <div class="actions">
+          <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}">
+            Consultar por WhatsApp
+          </a>
+          <button class="secondary-btn" onclick="restartQuiz()">Repetir test</button>
+        </div>
+
+        <p class="note">
+          Nota: Si aún no cursaste <em>Pi</em>, <strong>Pi(n)ocho</strong> se reserva como etapa posterior para cuando completes ese requisito.
+        </p>
+      `;
+    }
+
+    function startQuiz() {
+      step = 0;
+      render();
+    }
+
+    function selectOption(idx) {
+      const opt = QUESTIONS[step].options[idx];
+      if (opt.scores) {
+        Object.entries(opt.scores).forEach(([courseId, pts]) => {
+          scores[courseId] = (scores[courseId] || 0) + pts;
+        });
+      }
+      if (opt.meta && typeof opt.meta.hasPi === "boolean") {
+        hasPi = opt.meta.hasPi;
+      }
+      step += 1;
+      render();
+    }
+
+    function restartQuiz() {
+      step = -1;
+      hasPi = false;
+      Object.keys(scores).forEach(k => (scores[k] = 0));
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
